@@ -1,0 +1,35 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: order-policy-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/insurpay}
+    username: ${DB_USERNAME:insurpay}
+    password: ${DB_PASSWORD:insurpay}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: orders
+  flyway:
+    schemas: orders
+    default-schema: orders
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8080/realms/insurpay}
+
+insurpay:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

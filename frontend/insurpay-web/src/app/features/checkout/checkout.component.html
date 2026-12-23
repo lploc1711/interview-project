@@ -1,0 +1,110 @@
+<div class="shell">
+  <header class="topbar">
+    <div>
+      <h1>InsurPay</h1>
+      <p class="subtitle">Phase 1 — OAuth2 PKCE + Spring Security Vertical Slice</p>
+    </div>
+
+    <div class="auth-panel">
+      @if (auth.userProfile(); as user) {
+        <span class="user-badge">{{ user.username }}</span>
+        @for (role of user.roles; track role) {
+          <span class="role-pill">{{ role }}</span>
+        }
+        <button type="button" class="btn secondary" (click)="auth.logout()">Logout</button>
+      } @else {
+        <button type="button" class="btn primary" (click)="auth.login()">Sign In with Keycloak (PKCE)</button>
+      }
+    </div>
+  </header>
+
+  @if (!auth.isAuthenticated()) {
+    <section class="card">
+      <h2>Sign In Required</h2>
+      <p>Authenticate with Keycloak (<code>customer1 / customer1</code> or <code>admin1 / admin1</code>) to generate quotes and submit checkout requests.</p>
+    </section>
+  } @else {
+    <div class="grid">
+      <section class="card">
+        <h2>Policy Quote & Checkout</h2>
+        <form [formGroup]="form" class="form-stack">
+          <label>
+            Product Line
+            <select formControlName="productType">
+              @for (p of products; track p) {
+                <option [value]="p">{{ p }}</option>
+              }
+            </select>
+          </label>
+
+          <label>
+            Coverage Amount (USD)
+            <input type="number" formControlName="coverageAmount" />
+          </label>
+
+          <label>
+            Applicant Age
+            <input type="number" formControlName="applicantAge" />
+          </label>
+
+          <label>
+            Promo Code (optional)
+            <input type="text" formControlName="promoCode" placeholder="DISCOVER20" />
+          </label>
+
+          <div class="actions">
+            <button type="button" class="btn secondary" [disabled]="loading()" (click)="onCalculateQuote()">
+              Calculate Quote
+            </button>
+            <button type="button" class="btn primary" [disabled]="loading()" (click)="onSubmitCheckout()">
+              Submit Checkout
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Live Response & Headers</h2>
+
+        @if (errorMessage()) {
+          <div class="alert error">{{ errorMessage() }}</div>
+        }
+
+        @if (quote(); as q) {
+          <div class="result-box">
+            <h3>Quote Preview</h3>
+            <p><strong>Quote ID:</strong> {{ q.quoteId }}</p>
+            <p><strong>Monthly:</strong> \${{ q.monthlyPremium }} | <strong>Annual:</strong> \${{ q.totalPremium }}</p>
+            <p><strong>Promo Applied:</strong> {{ q.promoApplied }}</p>
+          </div>
+        }
+
+        @if (checkoutResult(); as c) {
+          <div class="result-box success">
+            <h3>Checkout Accepted (202)</h3>
+            <p><strong>Policy ID:</strong> {{ c.policyId }}</p>
+            <p><strong>Status:</strong> {{ c.status }}</p>
+            <p><strong>Idempotency-Key:</strong> <code>{{ c.idempotencyKey }}</code></p>
+            <p><strong>X-Correlation-Id:</strong> <code>{{ c.correlationId }}</code></p>
+          </div>
+        }
+      </section>
+    </div>
+
+    <section class="card drills">
+      <h2>Phase 1 Debugging Drills</h2>
+      <p>Use these controls with Chrome DevTools Network tab open to verify RBAC and concurrent 401 refresh queuing.</p>
+      <div class="actions">
+        <button type="button" class="btn secondary" (click)="onTestAdminRbac()">
+          Test Admin RBAC (/api/v1/admin/health)
+        </button>
+        <button type="button" class="btn secondary" (click)="onRunParallelRefreshDrill()">
+          Fire 3 Parallel Calls (401 Refresh Queue Drill)
+        </button>
+      </div>
+      @if (drillOutput()) {
+        <pre class="drill-output">{{ drillOutput() }}</pre>
+      }
+    </section>
+  }
+</div>

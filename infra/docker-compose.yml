@@ -1,0 +1,108 @@
+name: insurpay
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: insurpay-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: insurpay
+      POSTGRES_USER: insurpay
+      POSTGRES_PASSWORD: insurpay
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U insurpay -d insurpay"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - insurpay-net
+
+  mongodb:
+    image: mongo:7
+    container_name: insurpay-mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+      - ./mongo/init.js:/docker-entrypoint-initdb.d/init.js:ro
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - insurpay-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: insurpay-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - insurpay-net
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: insurpay-rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: insurpay
+      RABBITMQ_DEFAULT_PASS: insurpay
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - insurpay-net
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    container_name: insurpay-keycloak
+    restart: unless-stopped
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./keycloak/insurpay-realm.json:/opt/keycloak/data/import/insurpay-realm.json:ro
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && echo -e 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 && grep -q '\"status\": \"UP\"' <&3"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    networks:
+      - insurpay-net
+
+volumes:
+  postgres_data:
+  mongo_data:
+  redis_data:
+  rabbitmq_data:
+
+networks:
+  insurpay-net:
+    driver: bridge
