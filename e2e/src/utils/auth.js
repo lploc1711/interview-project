@@ -8,13 +8,13 @@ const PASSWORD = process.env.E2E_PASSWORD || 'customer1';
 const KC_ADMIN_USER = process.env.KC_ADMIN_USER || 'admin';
 const KC_ADMIN_PASS = process.env.KC_ADMIN_PASS || 'admin';
 
-async function requestUserToken() {
+async function requestUserToken(username = USERNAME, password = PASSWORD) {
   const tokenUrl = `${KEYCLOAK_URL}/realms/${REALM}/protocol/openid-connect/token`;
   const params = new URLSearchParams({
     grant_type: 'password',
     client_id: E2E_CLIENT_ID,
-    username: USERNAME,
-    password: PASSWORD
+    username,
+    password
   });
 
   const { data } = await axios.post(tokenUrl, params.toString(), {
@@ -83,22 +83,29 @@ async function ensureE2eClientExists() {
   );
 }
 
-async function getAccessToken() {
-  if (process.env.ACCESS_TOKEN) {
-    return process.env.ACCESS_TOKEN;
-  }
-
+async function getAccessTokenFor(username, password) {
   try {
-    return await requestUserToken();
+    return await requestUserToken(username, password);
   } catch (err) {
     const status = err.response?.status;
     const errorCode = err.response?.data?.error;
     if (status === 400 || status === 401 || errorCode === 'invalid_client' || errorCode === 'unauthorized_client') {
       await ensureE2eClientExists();
-      return await requestUserToken();
+      return await requestUserToken(username, password);
     }
     throw err;
   }
 }
 
-module.exports = { getAccessToken };
+async function getAccessToken() {
+  if (process.env.ACCESS_TOKEN) {
+    return process.env.ACCESS_TOKEN;
+  }
+  return getAccessTokenFor(USERNAME, PASSWORD);
+}
+
+async function getAdminAccessToken() {
+  return getAccessTokenFor(process.env.E2E_ADMIN_USERNAME || 'admin1', process.env.E2E_ADMIN_PASSWORD || 'admin1');
+}
+
+module.exports = { getAccessToken, getAdminAccessToken };

@@ -1,5 +1,8 @@
 package com.insurpay.order.controller;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
@@ -10,9 +13,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.insurpay.order.config.CorrelationIdFilter;
 import com.insurpay.order.config.SecurityConfig;
+import com.insurpay.order.dto.CheckoutRequest;
+import com.insurpay.order.dto.CheckoutResponse;
+import com.insurpay.order.dto.ProductType;
+import com.insurpay.order.service.CheckoutService;
 import com.insurpay.order.service.QuotePricingService;
+import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -32,6 +42,9 @@ class QuoteCheckoutControllerTest {
 
     @MockitoBean
     private JwtDecoder jwtDecoder;
+
+    @MockitoBean
+    private CheckoutService checkoutService;
 
     @Test
     void unauthenticatedQuoteRequestReturns401() throws Exception {
@@ -76,6 +89,18 @@ class QuoteCheckoutControllerTest {
 
     @Test
     void checkoutWithIdempotencyKeyReturns202Pending() throws Exception {
+        when(checkoutService.processCheckout(anyString(), anyString(), anyString(), any(CheckoutRequest.class)))
+                .thenReturn(new CheckoutResponse(
+                        UUID.randomUUID(),
+                        "user-123",
+                        ProductType.TRAVEL,
+                        "PENDING",
+                        new BigDecimal("132.00"),
+                        "idem-001",
+                        "corr-001",
+                        Instant.now()
+                ));
+
         mockMvc.perform(post("/api/v1/checkout")
                         .with(jwt().jwt(j -> j.subject("user-123"))
                                 .authorities(new SimpleGrantedAuthority("ROLE_CUSTOMER")))

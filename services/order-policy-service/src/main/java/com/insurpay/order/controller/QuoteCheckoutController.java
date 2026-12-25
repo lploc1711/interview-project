@@ -6,11 +6,10 @@ import com.insurpay.order.dto.CheckoutResponse;
 import com.insurpay.order.dto.QuoteRequest;
 import com.insurpay.order.dto.QuoteResponse;
 import com.insurpay.order.dto.UserProfileResponse;
+import com.insurpay.order.service.CheckoutService;
 import com.insurpay.order.service.QuotePricingService;
 import jakarta.validation.Valid;
-import java.time.Instant;
 import java.util.List;
-import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
@@ -34,9 +33,11 @@ public class QuoteCheckoutController {
     private static final Logger log = LoggerFactory.getLogger(QuoteCheckoutController.class);
 
     private final QuotePricingService quotePricingService;
+    private final CheckoutService checkoutService;
 
-    public QuoteCheckoutController(QuotePricingService quotePricingService) {
+    public QuoteCheckoutController(QuotePricingService quotePricingService, CheckoutService checkoutService) {
         this.quotePricingService = quotePricingService;
+        this.checkoutService = checkoutService;
     }
 
     @PostMapping("/quotes")
@@ -55,25 +56,11 @@ public class QuoteCheckoutController {
             @AuthenticationPrincipal Jwt jwt
     ) {
         String correlationId = MDC.get(CorrelationIdFilter.MDC_KEY);
-        QuoteResponse quote = quotePricingService.calculateQuote(new QuoteRequest(
-                request.productType(),
-                request.coverageAmount(),
-                request.applicantAge(),
-                request.promoCode()
-        ));
-
-        UUID policyId = UUID.randomUUID();
-        log.info("Accepted checkout policyId={} user={} idempotencyKey={}", policyId, jwt.getSubject(), idempotencyKey);
-
-        CheckoutResponse response = new CheckoutResponse(
-                policyId,
+        CheckoutResponse response = checkoutService.processCheckout(
                 jwt.getSubject(),
-                request.productType(),
-                "PENDING",
-                quote.totalPremium(),
                 idempotencyKey,
                 correlationId,
-                Instant.now()
+                request
         );
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(response);
     }

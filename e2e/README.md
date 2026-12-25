@@ -23,6 +23,11 @@ $env:INITIAL_QUOTA="5"; $env:CONCURRENT_USERS="20"; npm.cmd --prefix e2e run pro
 npm.cmd --prefix e2e run all-phase2
 ```
 
+### 3. Phase 3A Distributed Systems Issues (Double Charge, Dual-Write Loss, Duplicate Inbox, No DLQ, v2 Crash)
+```powershell
+npm.cmd --prefix e2e run phase3-issues
+```
+
 ## Structure
 ```text
 e2e/
@@ -30,9 +35,11 @@ e2e/
 └── src/
     ├── utils/
     │   └── auth.js
-    └── phase2/
-        ├── simulate-promo-race.js
-        └── simulate-all-phase2-issues.js
+    ├── phase2/
+    │   ├── simulate-promo-race.js
+    │   └── simulate-all-phase2-issues.js
+    └── phase3/
+        └── simulate-phase3-issues.js
 ```
 
 ## How Auth Works

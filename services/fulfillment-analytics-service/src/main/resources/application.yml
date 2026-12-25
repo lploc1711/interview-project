@@ -1,0 +1,50 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: fulfillment-analytics-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/insurpay}
+    username: ${DB_USERNAME:insurpay}
+    password: ${DB_PASSWORD:insurpay}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: fulfillment
+  flyway:
+    schemas: fulfillment
+    default-schema: fulfillment
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:insurpay}
+    password: ${RABBITMQ_PASSWORD:insurpay}
+    listener:
+      simple:
+        # Phase 3B (FIX 3B): 3x exponential retry; exhausted messages reject without requeue -> routed to DLX/DLQ
+        default-requeue-rejected: false
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 400ms
+          multiplier: 2.0
+          max-interval: 2000ms
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8080/realms/insurpay}
+
+insurpay:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

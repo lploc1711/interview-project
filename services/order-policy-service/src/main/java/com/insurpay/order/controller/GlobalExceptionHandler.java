@@ -2,6 +2,8 @@ package com.insurpay.order.controller;
 
 import com.insurpay.order.config.CorrelationIdFilter;
 import com.insurpay.order.dto.ApiErrorResponse;
+import com.insurpay.order.exception.IdempotencyInFlightException;
+import com.insurpay.order.exception.IdempotencyPayloadMismatchException;
 import com.insurpay.order.exception.PromoExhaustedException;
 import java.time.Instant;
 import java.util.stream.Collectors;
@@ -17,6 +19,16 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(IdempotencyPayloadMismatchException.class)
+    public ResponseEntity<ApiErrorResponse> handleIdempotencyPayloadMismatch(IdempotencyPayloadMismatchException ex) {
+        return build(HttpStatus.UNPROCESSABLE_ENTITY, "IDEMPOTENCY_PAYLOAD_MISMATCH", ex.getMessage());
+    }
+
+    @ExceptionHandler(IdempotencyInFlightException.class)
+    public ResponseEntity<ApiErrorResponse> handleIdempotencyInFlight(IdempotencyInFlightException ex) {
+        return build(HttpStatus.CONFLICT, "IDEMPOTENCY_IN_PROGRESS", ex.getMessage());
+    }
 
     @ExceptionHandler(PromoExhaustedException.class)
     public ResponseEntity<ApiErrorResponse> handlePromoExhausted(PromoExhaustedException ex) {
