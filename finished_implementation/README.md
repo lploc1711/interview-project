@@ -18,7 +18,7 @@
 | Phase | Build Plan | Implementation Doc (Planned) | Target Root Folders | Status |
 | :--- | :--- | :--- | :--- | :--- |
 | **Phase 1** | [phase-1-infra-auth-vertical-slice.md](../plan/phase-1-infra-auth-vertical-slice.md) | [phase-1-implementation.md](./phase-1-implementation.md) | `infra/`, `services/order-policy-service/`, `frontend/insurpay-web/` | `Completed` |
-| **Phase 2** | [phase-2-core-backend-concurrency-db-tuning.md](../plan/phase-2-core-backend-concurrency-db-tuning.md) | `phase-2-implementation.md` | `services/order-policy-service/`, `scripts/`, `docs/` | `Not Started` |
+| **Phase 2** | [phase-2-core-backend-concurrency-db-tuning.md](../plan/phase-2-core-backend-concurrency-db-tuning.md) | [phase-2-implementation.md](./phase-2-implementation.md) | `services/order-policy-service/`, `scripts/`, `e2e/`, `docs/` | `Completed` |
 | **Phase 3** | [phase-3-payment-outbox-inbox-rabbitmq-dlq.md](../plan/phase-3-payment-outbox-inbox-rabbitmq-dlq.md) | `phase-3-implementation.md` | `services/order-policy-service/`, `services/fulfillment-analytics-service/` | `Not Started` |
 | **Phase 4** | [phase-4-cqrs-mongodb-angular-dashboard.md](../plan/phase-4-cqrs-mongodb-angular-dashboard.md) | `phase-4-implementation.md` | `services/fulfillment-analytics-service/`, `frontend/insurpay-web/`, `scripts/` | `Not Started` |
 | **Phase 5** | [phase-5-automated-testing-unit-testcontainers.md](../plan/phase-5-automated-testing-unit-testcontainers.md) | `phase-5-implementation.md` | `services/order-policy-service/src/test/`, `services/fulfillment-analytics-service/src/test/` | `Not Started` |

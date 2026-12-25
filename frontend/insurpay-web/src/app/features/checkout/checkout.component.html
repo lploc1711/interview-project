@@ -106,5 +106,27 @@
         <pre class="drill-output">{{ drillOutput() }}</pre>
       }
     </section>
+
+    <section class="card drills" style="margin-top: 1.25rem;">
+      <h2>Phase 2B: Concurrency, ThreadPool, SQL Index &amp; Redis Lab (Solutions Applied)</h2>
+      <p>Verify all 4 fixes: &#64;Version + &#64;Retryable, CallerRunsPolicy backpressure, composite B-Tree Index Scan, and Redis Cache-Aside + mutex.</p>
+      <div class="actions">
+        <button type="button" class="btn secondary" (click)="onRunPromoRace()">
+          1. Promo Race (&#64;Version: 5/20)
+        </button>
+        <button type="button" class="btn secondary" (click)="onRunPdfBurst()">
+          2. PDF Pool Burst (CallerRunsPolicy: 0 drops)
+        </button>
+        <button type="button" class="btn secondary" (click)="onExplainPolicies()">
+          3. SQL EXPLAIN ANALYZE (Index Scan)
+        </button>
+        <button type="button" class="btn secondary" (click)="onRunCatalogStampede()">
+          4. Catalog Stampede (Redis Mutex: 1 DB hit)
+        </button>
+      </div>
+      @if (phase2LabOutput()) {
+        <pre class="drill-output">{{ phase2LabOutput() }}</pre>
+      }
+    </section>
   }
 </div>

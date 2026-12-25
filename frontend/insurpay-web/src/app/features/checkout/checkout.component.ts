@@ -27,6 +27,7 @@ export class CheckoutComponent {
   readonly quote = signal<QuoteResponse | null>(null);
   readonly checkoutResult = signal<CheckoutResponse | null>(null);
   readonly drillOutput = signal<string | null>(null);
+  readonly phase2LabOutput = signal<string | null>(null);
   readonly errorMessage = signal<string | null>(null);
   readonly loading = signal(false);
 
@@ -91,6 +92,42 @@ export class CheckoutComponent {
           `Parallel drill succeeded (3/3): user=${me.username}, quote1=${q1.totalPremium}, quote2=${q2.totalPremium}`
         );
       },
+      error: (err) => this.handleHttpError(err)
+    });
+  }
+
+  onRunPromoRace(): void {
+    this.phase2LabOutput.set('Running 20 threads competing for 5 promo quotas (@Version + @Retryable)...');
+    this.errorMessage.set(null);
+    this.api.runPromoRace(5, 20).subscribe({
+      next: (res) => this.phase2LabOutput.set(JSON.stringify(res, null, 2)),
+      error: (err) => this.handleHttpError(err)
+    });
+  }
+
+  onRunPdfBurst(): void {
+    this.phase2LabOutput.set('Submitting 10 PDF jobs to CallerRunsPolicy pool (0 drops expected)...');
+    this.errorMessage.set(null);
+    this.api.runPdfBurst(10).subscribe({
+      next: (res) => this.phase2LabOutput.set(JSON.stringify(res, null, 2)),
+      error: (err) => this.handleHttpError(err)
+    });
+  }
+
+  onExplainPolicies(): void {
+    this.phase2LabOutput.set('Running EXPLAIN (ANALYZE, BUFFERS) with composite B-Tree index...');
+    this.errorMessage.set(null);
+    this.api.explainPoliciesQuery().subscribe({
+      next: (res) => this.phase2LabOutput.set(JSON.stringify(res, null, 2)),
+      error: (err) => this.handleHttpError(err)
+    });
+  }
+
+  onRunCatalogStampede(): void {
+    this.phase2LabOutput.set('Evicting Redis and firing 15 concurrent catalog requests (1 DB hit expected)...');
+    this.errorMessage.set(null);
+    this.api.runCatalogStampede(15).subscribe({
+      next: (res) => this.phase2LabOutput.set(JSON.stringify(res, null, 2)),
       error: (err) => this.handleHttpError(err)
     });
   }

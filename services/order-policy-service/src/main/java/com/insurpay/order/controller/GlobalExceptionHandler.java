@@ -2,9 +2,11 @@ package com.insurpay.order.controller;
 
 import com.insurpay.order.config.CorrelationIdFilter;
 import com.insurpay.order.dto.ApiErrorResponse;
+import com.insurpay.order.exception.PromoExhaustedException;
 import java.time.Instant;
 import java.util.stream.Collectors;
 import org.slf4j.MDC;
+import org.springframework.core.task.TaskRejectedException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -15,6 +17,16 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(PromoExhaustedException.class)
+    public ResponseEntity<ApiErrorResponse> handlePromoExhausted(PromoExhaustedException ex) {
+        return build(HttpStatus.CONFLICT, "PROMO_EXHAUSTED", ex.getMessage());
+    }
+
+    @ExceptionHandler(TaskRejectedException.class)
+    public ResponseEntity<ApiErrorResponse> handleTaskRejected(TaskRejectedException ex) {
+        return build(HttpStatus.SERVICE_UNAVAILABLE, "THREAD_POOL_EXHAUSTED", ex.getMessage());
+    }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiErrorResponse> handleValidation(MethodArgumentNotValidException ex) {

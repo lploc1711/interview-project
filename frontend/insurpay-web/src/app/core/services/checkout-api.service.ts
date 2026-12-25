@@ -72,4 +72,32 @@ export class CheckoutApiService {
       this.calculateQuote({ ...payload, productType: 'TRAVEL' })
     ]);
   }
+
+  // Phase 2A (BEFORE FIX) Issue Lab endpoints
+  runPromoRace(quota = 5, threads = 20): Observable<Record<string, unknown>> {
+    return this.http.post<Record<string, unknown>>(
+      `${this.baseUrl}/api/v1/lab/promo-race?code=DISCOVER20&quota=${quota}&threads=${threads}`,
+      {}
+    );
+  }
+
+  runPdfBurst(tasks = 10): Observable<Record<string, unknown>> {
+    return this.http.post<Record<string, unknown>>(
+      `${this.baseUrl}/api/v1/lab/pdf-burst?tasks=${tasks}`,
+      {}
+    );
+  }
+
+  explainPoliciesQuery(userId = 'user-042', status = 'ISSUED', days = 30): Observable<Record<string, unknown>> {
+    return this.http.get<Record<string, unknown>>(
+      `${this.baseUrl}/api/v1/lab/policies/explain?userId=${userId}&status=${status}&days=${days}`
+    );
+  }
+
+  runCatalogStampede(threads = 15): Observable<Record<string, unknown>> {
+    return this.http.post<Record<string, unknown>>(
+      `${this.baseUrl}/api/v1/lab/catalog-stampede?threads=${threads}`,
+      {}
+    );
+  }
 }
